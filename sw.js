@@ -1,5 +1,5 @@
-const CACHE = 'cloude-planner-v1';
-const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './figtree.woff2', './ikigai-model.svg', './ikigai-model.svg?v=2.9'];
+const CACHE = 'cloude-planner-v2';
+const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './figtree.woff2', './geist.woff2', './newsreader.woff2', './ikigai-model.svg', './ikigai-model.svg?v=2.9'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
