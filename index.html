@@ -205,6 +205,18 @@ dialog{margin:auto auto 0;width:100%;max-width:560px;border-radius:24px 24px 0 0
 .meeting-card{max-width:920px}
 #toast{border:1px solid #ffffff40}
 main{padding-top:max(22px,env(safe-area-inset-top,0px))}
+/* Escriba: a linha da folha é a onda da voz */
+.esc .folha{border-radius:14px;padding:16px;background:var(--soft)}
+.esc #escFala{font:500 23px/1.35 Newsreader,Georgia,serif;min-height:62px;margin:0;overflow-wrap:anywhere;display:flex;align-items:flex-end}.esc #escFala.ex{color:var(--muted);font-style:italic}.esc #escFala:empty{display:none}
+.esc svg#escOnda{display:block;width:100%;height:30px;overflow:hidden}#escOnda path{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;d:path("M0 15H400")}
+#escOnda.on path{d:path("M-200 15q25 -8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0");animation:onda 1.6s linear infinite}#escOnda.voz path{d:path("M-200 15q25 -30 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0");animation-duration:.7s}
+@keyframes onda{to{transform:translateX(100px)}}
+.esc h3{margin:10px 0 2px;font-size:16px;color:var(--accent)}.esc h3 small{color:var(--muted);font-weight:500;margin-left:8px;font-size:14px}
+.el{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-bottom:1px solid var(--line);align-items:center;padding:4px 0}.el input{border:0;background:none;padding:6px 0}.el input:first-child{font:500 19px/1.3 Newsreader,Georgia,serif;min-height:44px}.el input[type=date]{grid-row:2;font-size:14px;color:var(--muted);width:150px;min-height:44px}.el button{grid-column:2;grid-row:1;border:0;background:none;min-height:44px;font-size:22px;color:var(--muted)}
+.esc #escMic{min-height:56px;font-size:17px}.esc #escMic.on{background:var(--bad);color:var(--card)}
+.esc #escForm{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.esc [hidden]{display:none!important}.esc #escAviso{margin:0}.esc #escAviso.ruim{color:var(--bad)}.esc #escGravar{min-height:52px}
+@media(min-width:861px){.el{grid-template-columns:minmax(0,1fr) 150px 44px}.el input[type=date]{grid-row:1;grid-column:2}.el button{grid-column:3}}
+@media(prefers-reduced-motion:reduce){#escOnda path{animation:none!important}}
 </style></head>
 <body>
 
@@ -237,7 +249,7 @@ main{padding-top:max(22px,env(safe-area-inset-top,0px))}
    </div>
    <div>
     <div class="planner-paper">
-     <div class="paper-head"><div><h2>Planner</h2><div class="paper-date" id="dailyDateLabel"></div></div><span class="pill">Planejamento diário</span></div>
+     <div class="paper-head"><div><h2>Planner</h2><div class="paper-date" id="dailyDateLabel"></div></div><button type="button" class="primary" data-ic="mic" onclick="abreEscriba(true)">Falar tarefas</button></div>
      <div class="paper-checklist" id="checklistList"></div>
      <button class="secondary paper-add" onclick="addNotebookItem()">+ Adicionar linha</button>
      <div class="paper-actions"><span class="smallmuted" id="checklistProgress">0/0 concluídas</span><div class="toolbar" style="margin:0"><span class="smallmuted" id="nbSalvo" role="status">Salva sozinho enquanto você escreve</span><button class="secondary" onclick="saveNotebookPage()">Salvar agora</button><button class="secondary" onclick="newNotebookPage()">Nova página</button></div></div>
@@ -492,7 +504,7 @@ function changePostitColor(id,color){const x=db.postits.find(n=>n.id===id);if(!x
 const NB0=DEMO?'2027-03-10':(d=>d.getFullYear()===2027?dateKey(2027,d.getMonth(),d.getDate()):'2027-01-01')(new Date());
 let notebookMonth=new Date(2027,Number(NB0.slice(5,7))-1,1),notebookSelectedDate=NB0,notebookDraft=null;
 function dateKey(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
-function changeNotebookMonth(delta){let next=new Date(notebookMonth.getFullYear(),notebookMonth.getMonth()+delta,1);if(next.getFullYear()!==2027)return;notebookMonth=next;renderNotebook()}
+function changeNotebookMonth(delta){let next=new Date(notebookMonth.getFullYear(),notebookMonth.getMonth()+delta,1);if(next<new Date(2026,11,1)||next.getFullYear()>2027)return;notebookMonth=next;renderNotebook()}
 
 function renderNotebook(){if(!$('#notebookCalendar'))return;let y=notebookMonth.getFullYear(),m=notebookMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();$('#notebookMonthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'short',year:'numeric'}).format(notebookMonth);let html='';for(let i=0;i<first;i++)html+='<button class="calendar-day" disabled aria-hidden="true"></button>';for(let d=1;d<=days;d++){let key=dateKey(y,m,d),saved=db.notebookPages.some(p=>p.date===key);html+='<button type="button" class="calendar-day'+(key===notebookSelectedDate?' selected':'')+(saved?' has-page':'')+'" onclick="selectNotebookDate(&quot;'+key+'&quot;)" aria-label="Selecionar '+d+' de '+(m+1)+' de '+y+'">'+d+'</button>'}$('#notebookCalendar').innerHTML=html;$('#dailyDateLabel').textContent=new Intl.DateTimeFormat('pt-BR',{dateStyle:'full'}).format(dt(notebookSelectedDate));if(!notebookDraft||notebookDraft.date!==notebookSelectedDate)notebookDraft={id:uid(),date:notebookSelectedDate,title:'',demand:'',items:Array.from({length:8},()=>({text:'',done:false})),notes:'',drawing:''};renderNotebookItems();if($('#noteText'))$('#noteText').value=notebookDraft.notes||'';renderStickers();renderNotebookHistory()}
 function renderNotebookItems(){let items=notebookDraft?.items||[];$('#checklistList').innerHTML=items.map((it,i)=>'<div class="paper-task'+(it.done?' done':'')+'"><input type="checkbox" '+(it.done?'checked':'')+' onchange="toggleNotebookItem('+i+',this.checked)" aria-label="Concluir atividade"><input type="text" value="'+esc(it.text)+'" placeholder="Escreva a atividade..." onchange="updateNotebookItem('+i+',this.value)" oninput="updateNotebookItem('+i+',this.value)"><button type="button" onclick="removeNotebookItem('+i+')" aria-label="Remover linha">×</button></div>').join('');$('#checklistProgress').textContent=items.filter(x=>x.done).length+'/'+items.length+' concluídas'}
@@ -681,7 +693,7 @@ function removeProfilePhoto(){if(!db.settings.profilePhoto)return;delete db.sett
 </script>
 <script>
 /* ===== Planner 2027 v6: nova interface. Usa o mesmo banco de dados (db) da versão 5 ===== */
-const P={varal:'M2 5c6 2.500 14 2.500 20 0M5 6v12h6V7M13 7v12h6V6M8 4.500v4M16 4.500v4',guara:'M2 16c4-1.500 8-1.500 12-1.500 2.500 0 2.500-3.500 5-3.500 2 0 2.500 2 2.500 4.500M9.500 14C9 10 6.500 6.500 3 4.500c0 4 1 7 4 9.800M12 14c0-4 2-7.500 5.500-9.500 0 4-1 7-3.500 9.500',barco:'M12 3v12M14 5c3 2 5 5 5 9h-5zM10 7c-2 2-4 4-4 7h4zM3 17h18c-1 3-3 4-5 4H8c-2 0-4-1-5-4z',esp:'M12 3l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2zM19 3v4M17 5h4',home:'M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5',cal:'M4 5h16v16H4zM4 10h16M8 2.5V7M16 2.5V7',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.500.8 4 3 4 6.500',star:'m12 3 2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.700 6.500 19.700l1.200-6.100L3.200 9.400l6.100-.8z',radar:'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 12l7-7',proj:'M4 4h5v16H4zM15 4h5v10h-5zM9.500 4h5v13h-5',meet:'M4 4h16v12H9l-5 4zM8 8.500h8M8 12h5',note:'M5 3h14v18H5zM9 3v18M12.500 8H16M12.500 12H16',goal:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9M12 12h.01',iki:'M9 14.500a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11M15 20.500a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11',fin:'M3 6h18v13H3zM3 10h18M7 15h3',rep:'M4 20V4M4 20h16M8 16v-4M12.500 16V7M17 16v-6',conf:'M4 7h9M17 7h3M15 4.500v5M4 17h3M11 17h9M9 14.500v5',plus:'M12 5v14M5 12h14',more:'M4 6h16M4 12h16M4 18h16',search:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500 21 21',x:'M6 6l12 12M18 6 6 18',ok:'m5 12.500 4.500 4.500L19 7.500',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'M12 4v12M6 11l6 6 6-6M5 21h14',up:'M12 20V6M6 11l6-6 6 6',edit:'M4 20h4L20 8l-4-4L4 16z',copy:'M8 8h12v12H8zM16 8V4H4v12h4',cam:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8'};
+const P={mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6',varal:'M2 5c6 2.500 14 2.500 20 0M5 6v12h6V7M13 7v12h6V6M8 4.500v4M16 4.500v4',guara:'M2 16c4-1.500 8-1.500 12-1.500 2.500 0 2.500-3.500 5-3.500 2 0 2.500 2 2.500 4.500M9.500 14C9 10 6.500 6.500 3 4.500c0 4 1 7 4 9.800M12 14c0-4 2-7.500 5.500-9.500 0 4-1 7-3.500 9.500',barco:'M12 3v12M14 5c3 2 5 5 5 9h-5zM10 7c-2 2-4 4-4 7h4zM3 17h18c-1 3-3 4-5 4H8c-2 0-4-1-5-4z',esp:'M12 3l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2zM19 3v4M17 5h4',home:'M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5',cal:'M4 5h16v16H4zM4 10h16M8 2.5V7M16 2.5V7',team:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.500.8 4 3 4 6.500',star:'m12 3 2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.700 6.500 19.700l1.200-6.100L3.200 9.400l6.100-.8z',radar:'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 12l7-7',proj:'M4 4h5v16H4zM15 4h5v10h-5zM9.500 4h5v13h-5',meet:'M4 4h16v12H9l-5 4zM8 8.500h8M8 12h5',note:'M5 3h14v18H5zM9 3v18M12.500 8H16M12.500 12H16',goal:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9M12 12h.01',iki:'M9 14.500a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11M15 20.500a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11',fin:'M3 6h18v13H3zM3 10h18M7 15h3',rep:'M4 20V4M4 20h16M8 16v-4M12.500 16V7M17 16v-6',conf:'M4 7h9M17 7h3M15 4.500v5M4 17h3M11 17h9M9 14.500v5',plus:'M12 5v14M5 12h14',more:'M4 6h16M4 12h16M4 18h16',search:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500 21 21',x:'M6 6l12 12M18 6 6 18',ok:'m5 12.500 4.500 4.500L19 7.500',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'M12 4v12M6 11l6 6 6-6M5 21h14',up:'M12 20V6M6 11l6-6 6 6',edit:'M4 20h4L20 8l-4-4L4 16z',copy:'M8 8h12v12H8zM16 8V4H4v12h4',cam:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const NAV=[['Dia a dia',[['inicio','Hoje','home'],['meu-espaco','Meu Espaço','esp'],['agenda','Agenda','cal'],['tarefas','Meu Radar','radar'],['notas','Caderno','note']]],['Equipe',[['meutime','Meu Time','team'],['revoada','Revoada HS','guara'],['acompanhamento','Acompanhamento','star'],['reunioes','Reuniões','meet']]],['Planejamento',[['mare','Maré de férias','barco'],['projetos','Projetos','proj'],['metas','Metas','goal'],['financeiro','Financeiro','fin'],['relatorios','Relatórios','rep']]],['Pessoal',[['varal','Varal 2027','varal'],['ikigai','Ikigai','iki'],['configuracoes','Configurações','conf']]]];
 const PAGES=Object.fromEntries(NAV.flatMap(g=>g[1]).map(x=>[x[0],x]));
@@ -736,7 +748,7 @@ function buscar(){abrir(`<div class="db">${cab('Buscar no planner')}<input id="b
 /* navegação */
 let pagina='inicio';
 function showPage(p){if(!PAGES[p]&&p!=='proposta')p='inicio';if(pagina==='notas'&&p!=='notas')autosaveNotebook();const mudou=p!==pagina;pagina=p;try{if(location.hash.slice(1)!==p)location.hash=p}catch(e){}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$('#pageTitle').textContent=p==='proposta'?'O que muda nesta versão':PAGES[p][1];render();if(mudou)scrollTo(0,0);if(p==='notas'){if(!notebookDraft)selectNotebookDate(notebookSelectedDate);renderNotebook();resizePad();setTimeout(restoreNotebookDrawing,30)}if(p==='ikigai')initIkigaiCanvas()}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==pagina)showPage(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='falar'){showPage('notas');return abreEscriba(true)}if(h&&h!==pagina)showPage(h)});
 function chrome(){const atr=db.tasks.filter(x=>!x.done&&x.due&&x.due<hoje()).length;$('#side').innerHTML=NAV.map(g=>`<div class="ng">${g[0]}</div>`+g[1].map(x=>`<button type="button" class="nb${x[0]===pagina?' on':''}" onclick="showPage('${x[0]}')" ${x[0]===pagina?'aria-current="page"':''}>${ic(x[2])}${x[1]}${x[0]==='tarefas'&&atr?`<em title="Atrasados">${atr}</em>`:''}</button>`).join('')).join('');const t=(p,n,i)=>`<button type="button" class="${p===pagina?'on':''}" onclick="showPage('${p}')">${ic(i)}${n}</button>`;$('#tabs').innerHTML=t('inicio','Hoje','home')+t('agenda','Agenda','cal')+`<button type="button" class="add" onclick="menuNovo()" aria-label="Adicionar">${ic('plus')}</button>`+t('meutime','Time','team')+`<button type="button" class="${['inicio','agenda','meutime'].includes(pagina)?'':'on'}" onclick="menuMais()">${ic('more')}Mais</button>`}
 function render(){chrome();({inicio:rHoje,agenda:rAgenda,tarefas:rRadar,projetos:rProjetos,reunioes:rReunioes,metas:rMetas,financeiro:rFin,relatorios:rRel,meutime:renderDevelopmentTeam,acompanhamento:renderTeam,configuracoes:rConf,mare:()=>{if($('#mareAviso').hidden)abreMare()},revoada:()=>{if($('#revoadaAviso').hidden)abreRevoada()},varal:()=>{if($('#varalAviso').hidden)abreVaral()},'meu-espaco':rEspaco,proposta:()=>rProposta(),notas:()=>{const o=$('#antigas');o.hidden=!db.notes.length;$('#notesList').innerHTML=db.notes.map(x=>row(x.title,x.text,delBtn('notes',x.id))).join('')}}[pagina]||(()=>{}))()}
 
@@ -771,7 +783,7 @@ function rHoje(){const h=hoje(),dia=doDia(h).filter(o=>o.k!=='tasks'),t=db.tasks
  const frase=[dia.length?`${dia.length} ${dia.length>1?'compromissos':'compromisso'} hoje`:'Agenda livre hoje',nh?`${nh} ${nh>1?'prazos vencem':'prazo vence'}`:'',atr.length?`${atr.length} ${atr.length>1?'itens atrasados':'item atrasado'}`:''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+'.';
  const lb=db.settings.lastBackup,tem=db.tasks.length+db.events.length+db.devTeam.employees.length>5,av=tem&&!DEMO&&(!lb||lb<plus(h,-7));
  $('#page-inicio').innerHTML=`<div class="stack">${!tem&&!db.tasks.length&&!db.events.length&&!db.devTeam.employees.length&&lerAtual()?`<div class="note"><span>Encontrei o planner original neste aparelho. Quer trazer uma cópia dos seus dados?</span><button class="ghost" onclick="copiarDoAtual()">Copiar dados</button></div>`:''}${av?`<div class="note"><span>${lb?'Seu último backup tem mais de 7 dias.':'Você ainda não fez backup deste planner.'}</span><button class="ghost" onclick="exportData()">Fazer agora</button></div>`:''}
- <section class="hero"><div><h2>${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}${db.settings.nome?', '+esc(db.settings.nome):''}</h2><p>${falta>0?`Faltam ${falta} dias para 2027. `:''}${frase}</p><div class="cta"><button class="primary" onclick="menuNovo()">${ic('plus')}Adicionar</button><button class="secondary" onclick="showPage('notas')">Abrir caderno</button></div></div>${anel()}</section>
+ <section class="hero"><div><h2>${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}${db.settings.nome?', '+esc(db.settings.nome):''}</h2><p>${falta>0?`Faltam ${falta} dias para 2027. `:''}${frase}</p><div class="cta"><button class="primary" onclick="menuNovo()">${ic('plus')}Adicionar</button><button class="secondary" onclick="abreEscriba(true)">${ic('mic')}Falar tarefas</button><button class="secondary" onclick="showPage('notas')">Abrir caderno</button></div></div>${anel()}</section>
  <div class="week">${w.map(d=>`<button type="button" class="${d===h?'on':''}" onclick="irDia('${d}')" aria-label="${esc(fmt(d,{dateStyle:'full'}))}">${fmt(d,{weekday:'short'}).slice(0,3)}<b>${dt(d).getDate()}</b><i>${d===h?'':pontos(d)}</i></button>`).join('')}</div>
  <div class="two"><div class="card"><div class="sh"><h2>Seu dia</h2><button class="ghost" onclick="irDia('${h}')">Ver agenda</button></div>${dia.map(linhaD).join('')||'<div class="empty">Nenhum compromisso ou reunião hoje.</div>'}</div>
  <div class="card"><div class="sh"><h2>Prioridades</h2><button class="ghost" onclick="showPage('tarefas')">Ver radar</button></div>${foco.map(linhaT).join('')||'<div class="empty">Tudo em dia.</div>'}</div></div>
@@ -860,6 +872,132 @@ function insertSticker(s){const t=$('#noteText'),a=t.selectionStart;t.setRangeTe
 function renderStickers(){$('#stickerGrid').innerHTML=STICKERS.map(x=>`<button type="button" class="sticker" onclick="insertSticker(this.textContent)">${x}</button>`).join('')}
 function saveDrawing(){canvas.toBlob(b=>b&&saveFile(b,'anotacao-planner.png'))}
 async function clearIkigaiInk(){if(!await confirmar('Apagar as anotações do Ikigai?','O desenho feito sobre o diagrama será removido.','Apagar'))return;const a=db.ikigaiInk,g=$('#ikigaiInk').getContext('2d');g.clearRect(0,0,1200,1200);delete db.ikigaiInk;persist();toast('Diagrama limpo.',()=>{db.ikigaiInk=a;persist();initIkigaiCanvas()})}
+
+/* Escriba: entende a fala e devolve [{texto, dia, hora}]. Só regras, sem servidor. */
+const ESC=(()=>{
+ const limpo=s=>String(s||'').normalize('NFC').replace(/[^\S\n]+/g,' ').trim();
+ /* mesma quantidade de letras do original, para cortar nos dois ao mesmo tempo */
+ const nu=s=>[...s].map(c=>{const b=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return b.length===c.length?b:c}).join('');
+ const NUM={um:1,uma:1,primeiro:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30};
+ const NP='(?:\\d{1,2}|vinte e (?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|trinta e um|'+Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|')+')';
+ const num=s=>/^\d/.test(s)?+s:s.split(' e ').reduce((t,x)=>t+(NUM[x]||0),0);
+ const MESN=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+ const SEM=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+ /* "segunda via" e "quarta etapa" não são dias da semana */
+ const DS='(?:domingo|sabado|(?:segunda|terca|quarta|quinta|sexta)(?:[- ]feira)?(?! (?:via|vez|parte|opcao|etapa|fase|versao|turma|demao|edicao|rodada|revisao|linha|pagina)\\b))';
+ const PRE='(?:(?:ja |agora )?(?:n?[ao]s?|para|pra|pro|em|ate|ate o|ate a|para o|para a|nest[ae]|ness[ae]|est[ae]|ess[ae]) )?';
+ const DATA=new RegExp('(^|[ ,])('+PRE+')((?:depois de amanha)|amanha|hoje|(?:proxim[ao] )?'+DS+'(?: (?:que vem|agora|proxim[ao]))?|dia '+NP+'(?: de (?:'+MESN.join('|')+'))?(?: de 20\\d\\d)?|\\d{1,2} de (?:'+MESN.join('|')+')(?: de 20\\d\\d)?|\\d{1,2}\\/\\d{1,2}(?:\\/20\\d\\d)?|daqui a '+NP+' (?:dias?|semanas?)|(?:proxima semana|semana que vem))(?=$|[ ,.\\n])');
+ const HORA=new RegExp('(^|[ ,])(?:(?:as|a|ao|pelas|para as|la pelas) )?(?:(meio[- ]dia|meia[- ]noite)( e meia)?|('+NP+')(?: ?h(?:oras?)?| ?:|(?= (?:e |da |de |em ponto))|(?=$|[ ,.\\n]))(?: ?(\\d{2})(?: ?(?:min|minutos))?| e (meia|quinze|vinte|trinta|quarenta e cinco|quarenta|\\d{2})(?: minutos)?)?)(?: em ponto)?(?: (?:da|de|a) (manha|tarde|noite|madrugada))?(?=$|[ ,.\\n])','g');
+ function acharData(n){const m=DATA.exec(n);if(!m)return null;
+  /* "reunião de amanhã" e "relatório da sexta" dizem qual é a coisa, não quando fazer */
+  if(/(^| )(d[aeo]s?|dest[ae]|dess[ae])$/.test(n.slice(0,m.index))&&!m[2]){const resto=n.slice(m.index+m[0].length),p=acharData(resto);return p&&{...p,i:p.i+m.index+m[0].length}}
+  return{i:m.index+m[1].length,f:m.index+m[0].length,x:m[3],ate:/^ate/.test(m[2])}}
+ function dia(x,ref,mais,iso){const b=ref.split('-').map(Number),fut=(a,m,d)=>{const t=new Date(a,m,d);return t.getDate()===d&&t.getMonth()===((m%12)+12)%12?iso(t):null};
+  if(x==='hoje')return ref;if(x==='amanha')return mais(ref,1);if(x==='depois de amanha')return mais(ref,2);
+  const dw=new Date(b[0],b[1]-1,b[2]).getDay();
+  if(/semana/.test(x)&&!/daqui/.test(x))return mais(ref,((1-dw+7)%7)||7);
+  let m=/^daqui a (.+) (dia|semana)/.exec(x);if(m)return mais(ref,num(m[1])*(m[2]==='semana'?7:1));
+  const s=SEM.findIndex(k=>x.includes(k));if(s>=0&&!/^dia/.test(x))return mais(ref,((s-dw+7)%7)||7);
+  let d,me=null,a=null;
+  if(m=/^(\d+)\/(\d+)(?:\/(\d+))?/.exec(x)){d=+m[1];me=m[2]-1;a=m[3]?+m[3]:null}
+  else{m=new RegExp('^(?:dia )?('+NP+')(?: de ('+MESN.join('|')+'))?(?: de (20\\d\\d))?').exec(x);d=num(m[1]);if(m[2])me=MESN.indexOf(m[2]);if(m[3])a=+m[3]}
+  if(me!==null&&me>11)return null;
+  if(me===null){for(let k=0;k<3;k++){const r=fut(b[0],b[1]-1+k,d);if(r&&r>=ref)return r}return null}
+  if(a)return fut(a,me,d);const r=fut(b[0],me,d);return r&&r>=ref?r:fut(b[0]+1,me,d)}
+ function acharHora(n){HORA.lastIndex=0;let m;while(m=HORA.exec(n)){const t=m[0],prep=/^[ ,]?(as|a|pelas|para as|la pelas) /.test(t);
+   /* número solto não é hora: precisa de "às", "h", ":" ou "da manhã" */
+   const ok=m[2]||m[7]||(prep&&!/^[ ,]?a /.test(t))||/\d ?(h|:\d)/.test(t)||/ horas?/.test(t);
+   if(ok&&!(/ horas?/.test(t)&&!prep&&/(por|durante|em|de|ha)$/.test(n.slice(0,m.index)))){let h=m[2]?(/dia/.test(m[2])?12:0):num(m[4]),mi=m[3]?30:m[5]?+m[5]:m[6]?({meia:30,quinze:15,vinte:20,trinta:30,quarenta:40,'quarenta e cinco':45}[m[6]]??+m[6]):0;
+    if(h<=23&&mi<=59){if(!m[2]){if((m[7]==='tarde'||m[7]==='noite')&&h<12)h+=12;else if(!m[7]&&h>=1&&h<=6&&!/(^|\D)0\d/.test(t))h+=12}
+     return{i:m.index+m[1].length,f:m.index+t.length,h:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}}}
+   if(HORA.lastIndex===m.index)HORA.lastIndex++}return null}
+ const NAOV=/^(lugar|mulher|celular|popular|familiar|militar|escolar|hospitalar|qualquer|elixir|dolar|acucar|auxiliar|regular|particular|similar|circular|pilar|altar|radar|hangar|preliminar|solar|titular|exemplar|colar|par|mar|bar|ar|ver)$/;
+ const verbo=r=>{const w=/^(?:me |nao |ja )?([a-z]+)/.exec(r);if(!w)return false;if(/^(preciso|tenho|quero|vou|lembrar?)$/.test(w[1])||/^(por|ver|ir|ler|dar) /.test(w[1]+' '))return true;return/(ar|er|ir)$/.test(w[1])&&w[1].length>3&&!NAOV.test(w[1])};
+ const comData=r=>{const d=acharData(r);return!!d&&d.i<=0};
+ function partir(o){const n=nu(o),re=/\s*\n\s*|[.;!?]+(?=\s|$)\s*|\s*,?\s+(?:e )?(?:proxima tarefa|outra tarefa|nova tarefa|outra coisa|depois disso|em seguida|nova linha|e tambem|e depois(?! d[eoa]\b))\s*,?\s+|\s*,\s*(?:e\s+)?|\s+e\s+|\s+(?=(?:depois|tambem) )/g;
+  const out=[];let a=0,tipo='',m;
+  while(m=re.exec(n)){if(!m[0].length){if(m.index<n.length&&/\s/.test(n[m.index])===false){re.lastIndex++}if(re.lastIndex===m.index)re.lastIndex++;if(!m[0].length&&m.index>=n.length)break;continue}
+   const e=n.slice(a,m.index),b=m.index+m[0].length,r=n.slice(b),t=m[0].trim(),seg=r.split(/,| e |\n|[.;] /)[0];let c=false;
+   if(!e.trim()&&t!==''){a=b;continue}
+   if(/\n/.test(m[0]))c=!(/(^| )(d[aeo]s?|com|para|pra|por|que|n[ao]s?|em|sobre|[aeo]s?|um|uma|ate)$/.test(e))&&(comData(r)||!/^(d[aeo]s?|com|para|pra|por|que|n[ao]s?|em|sobre|as) /.test(r));
+   else if(/^[.;!?]/.test(t))c=!/(^| )(dr|dra|sr|sra|eng|av|prof)$/.test(e);
+   else if(/tarefa|coisa|disso|seguida|linha|e tambem|e depois/.test(t))c=true;
+   else if(t===''){const q=r.replace(/^(depois|tambem) /,'');c=!/^depois d/.test(r)&&verbo(q)}
+   else{const so=/^\S+$/.test(e.trim())&&verbo(e.trim());c=!so&&!/^(meia|quinze|trinta|vinte|quarenta|\d+)\b/.test(r)&&!/\bentre /.test(e)&&(comData(r)||verbo(r)||(!!acharHora(e)&&!!acharHora(seg)))}
+   if(c){out.push({o:o.slice(a,m.index),t:tipo});tipo=/\n/.test(m[0])?'n':/(^|\s|,)e$/.test(t)?'e':',';a=b}}
+  out.push({o:o.slice(a),t:tipo});return out.filter(x=>/[\p{L}\p{N}]/u.test(x.o))}
+ const INI=/^(?:e |entao |ai |ah |bom |depois (?!de )|tambem |(?:proxima|outra|nova) tarefa\b,? ?|(?:escriba|claude|planner)\b,? ?|(?:por favor|anot[ae](?: ai)?|escrev[ae](?: ai)?|registr[ae]|adicion[ae]|coloc[ae]|marc[ae])(?: (?:no|na) (?:meu )?(?:caderno|agenda|planner))?(?: (?:que|para|ai))? (?=.)|(?:eu )?(?:preciso|quero|vou|tenho (?:que|de)) (?:de )?|(?:me )?lembr(?:a|ar|e)(?: me)? (?:de |que )?|nao (?:posso )?esquecer (?:de )?|ter (?:que|de) )/;
+ function entender(fala,ref,mais,iso){const out=[];let ult=null,pend=null;
+  for(const p of partir(limpo(fala))){let o=limpo(p.o).replace(/\s*\n\s*/g,' '),n=nu(o),d=null,h=null,ate=false,per='',k;
+   const corta=(i,f)=>{o=o.slice(0,i)+' '+o.slice(f);o=o.replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').replace(/^[\s,.]+/,'').replace(/[\s,]+$/,'');n=nu(o)};
+   const ini=()=>{for(let g=0;g<5&&(k=INI.exec(n))&&k[0].length<n.length;g++)corta(0,k[0].length)};
+   ini();if(/^(proxima|outra|nova) (tarefa|coisa)$/.test(n))continue;let noFim=false;
+   const D=acharData(n);if(D){d=dia(D.x,ref,mais,iso);if(d){ate=D.ate;const s=n.slice(D.f);noFim=D.i>0&&!/[a-z]{3}/.test(s.replace(/manha|tarde|noite|meia|horas?|meio.dia/g,''));corta(D.i,D.f)}}
+   const H=acharHora(n);let fim='';if(H){h=H.h;const g=/(^| )d?as (\d{1,2})(?:h|:)?(\d\d)?h? $/.exec(n.slice(0,H.i));if(g&&+g[2]<24){fim=h;h=(+g[2]<=6?+g[2]+12:+g[2]+'').toString().padStart(2,'0')+':'+(g[3]||'00');corta(g.index,H.f)}else corta(H.i,H.f)}
+   if(d&&!h&&(k=/(^| )(?:de|a|pela) (manha|tarde|noite)(?= |$)/.exec(n))){per=k[2];corta(k.index,k.index+k[0].length)}
+   ini();o=o.replace(/^(?:e|que)\s+(?=\S)/i,'').replace(/[\s,.;]+$/,'').replace(/\s+(?:e|na|no|para|às)$/i,'');
+   if(!/[\p{L}\p{N}]/u.test(o)){const v=out[out.length-1];
+    if(p.t==='e'&&v&&d&&v.noFim){out.push({...v,dia:d,hora:h||v.hora});ult=d}
+    else if(v&&((d&&!v.dito)||(!d&&h&&!v.hora))){if(d){v.dia=d;v.dito=true;ult=d}if(h)v.hora=h}
+    else{if(d)ult=d;if(h)pend=h}continue}
+   if(fim)o+=' (até '+fim+')';if(ate)o+=' (prazo)';if(per)o+=' ('+({manha:'manhã'}[per]||per)+')';
+   out.push({texto:o[0].toUpperCase()+o.slice(1),dia:d||ult||ref,hora:h||pend||'',dito:!!d||!!ult,noFim});if(d)ult=d;pend=null}
+  return out.map(({texto,dia,hora})=>({texto,dia,hora}))}
+ return{entender}})();
+/* ===== Escriba: fala vira linha no Caderno ===== */
+const E={linhas:[],frases:[],parcial:'',rec:null,on:false,erro:'',parando:false,aberto:false,t:0};
+const horaTxt=x=>(x.hora?x.hora+' ':'')+x.texto;
+const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function abreEscriba(jaOuvindo){const d=$('#dlg');autosaveNotebook();E.erro='';
+ abrir(`<div class="db esc">${cab('Escriba')}
+ <div class="folha"><p id="escFala" aria-live="polite"></p><svg id="escOnda" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15H400"/></svg><div id="escLinhas"></div></div>
+ <p id="escAviso" class="smallmuted" role="status"></p>
+ <button type="button" id="escMic" class="primary">${ic('mic')}<span></span></button>
+ <form id="escForm"><input id="escTxt" aria-label="Escrever em vez de falar" placeholder="Ou escreva aqui" autocomplete="off"><button class="secondary">Incluir</button></form>
+ <button type="button" id="escGravar" class="primary" hidden></button></div>`,d=>{
+  d.querySelector('#escMic').onclick=()=>{if(!E.parando)E.on?paraEscriba():ouve()};
+  d.querySelector('#escForm').onsubmit=e=>{e.preventDefault();const i=$('#escTxt');if(!i.value.trim())return;organiza(i.value);i.value='';desenhaEscriba()};
+  d.querySelector('#escGravar').onclick=gravaEscriba;
+  const l=d.querySelector('#escLinhas');
+  l.oninput=e=>{const x=E.linhas[e.target.closest('[data-i]')?.dataset.i];if(x&&e.target.type!=='date'){x.linha=e.target.value;botaoGravar()}};
+  l.onchange=e=>{const x=E.linhas[e.target.closest('[data-i]')?.dataset.i];if(x&&e.target.type==='date'){if(e.target.value)x.dia=e.target.value;desenhaEscriba()}};
+  l.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){E.linhas.splice(+b.dataset.rm,1);desenhaEscriba()}}}).then(()=>soltaEscriba());
+ desenhaEscriba();if(jaOuvindo&&SR())ouve()}
+/* fechar sem gravar guarda o que já foi dito para a próxima vez */
+function soltaEscriba(){const r=E.rec;clearTimeout(E.t);E.on=E.parando=false;E.rec=null;try{r?.abort()}catch(e){}if(E.parcial)E.frases.push(E.parcial);E.parcial='';if(E.frases.length)organiza(E.frases.join('\n'));E.frases=[]}
+function organiza(t){E.linhas.push(...ESC.entender(t,hoje(),plus,iso).map(x=>({linha:horaTxt(x),dia:x.dia})))}
+const SEM_MIC=()=>(window.claude?'Dentro do app do Claude o microfone é bloqueado. Abra esta página no Chrome':'O microfone não foi liberado para o planner. Libere nas permissões do Chrome')+', ou toque no campo abaixo e use o microfone do teclado.';
+/* app do Claude (WebView do Android): sem microfone, vai direto para o teclado */
+const NO_APP=()=>!!window.claude&&/; wv\)/.test(navigator.userAgent);
+function ouve(){const C=SR();E.erro='';if(NO_APP()){E.erro='Aqui no app do Claude o microfone é bloqueado. Toque no campo abaixo e fale pelo microfone do teclado, ou abra esta página no Chrome.';desenhaEscriba();$('#escTxt')?.focus();return}if(!C){E.erro='Este navegador não reconhece voz. Abra no Chrome, ou toque no campo abaixo e use o microfone do teclado.';return desenhaEscriba()}
+ E.on=true;E.aberto=E.parando=false;escuta(C);desenhaEscriba();clearTimeout(E.t);
+ /* se o aparelho não abrir o microfone, avisa em vez de fingir que está ouvindo */
+ E.t=setTimeout(()=>{if(!E.on||E.aberto)return;E.erro='O microfone não abriu. Se apareceu um pedido de permissão, toque em Permitir. '+(window.claude?'Se não apareceu, abra esta página no Chrome':'Se não apareceu, confira as permissões do Chrome')+', ou use o microfone do teclado no campo abaixo.';desenhaEscriba()},3000)}
+function escuta(C){const r=E.rec=new C();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let teve=false;const abriu=()=>{if(E.rec!==r||E.aberto)return;E.aberto=true;E.erro='';desenhaEscriba()};r.onstart=r.onaudiostart=abriu;
+ r.onresult=e=>{if(E.rec!==r)return;abriu();let t='';for(const x of e.results){const p=(x[0]?.transcript||'').trim();t=!t||p.startsWith(t)?p:t+' '+p}E.parcial=t;teve=!!t;$('#escOnda')?.classList.add('voz');const f=$('#escFala');if(f)f.textContent=[...E.frases,t].join('. ')};
+ r.onspeechend=()=>$('#escOnda')?.classList.remove('voz');
+ r.onerror=e=>{if(E.rec!==r||e.error==='no-speech'||e.error==='aborted')return;E.on=false;E.erro={'not-allowed':SEM_MIC(),'service-not-allowed':SEM_MIC(),'audio-capture':'Não encontrei um microfone neste aparelho.',network:'O reconhecimento de voz precisa de internet. Sem conexão, escreva no campo abaixo.'}[e.error]||'O reconhecimento de voz parou. Tente de novo.'};
+ r.onend=()=>{if(E.rec!==r)return;if(E.parcial)E.frases.push(E.parcial);E.parcial='';
+  /* continua ouvindo depois de cada pausa; um silêncio inteiro encerra sozinho */
+  if(E.on&&teve)return setTimeout(()=>{if(E.rec===r&&E.on)escuta(C);else if(E.rec===r)fimEscriba()},120);fimEscriba()};
+ try{r.start()}catch(e){E.erro='O reconhecimento de voz não abriu. Tente de novo.';fimEscriba()}}
+/* Parar: espera no máximo 1 s pelas últimas palavras e então corta o microfone de vez */
+function paraEscriba(){const r=E.rec;E.on=false;E.parando=true;clearTimeout(E.t);desenhaEscriba();try{r?.stop()}catch(e){}E.t=setTimeout(()=>{if(E.parando)fimEscriba()},1000)}
+function fimEscriba(){const r=E.rec,abriu=E.aberto;clearTimeout(E.t);E.on=E.parando=false;E.rec=null;try{r?.abort()}catch(e){}if(E.parcial)E.frases.push(E.parcial);const t=E.frases.join('\n');E.frases=[];E.parcial='';
+ if(t){E.erro='';organiza(t)}else if(!E.erro)E.erro=abriu?'O microfone abriu, mas nenhuma palavra chegou. Fale mais perto e tente de novo.':'O microfone não abriu. '+(window.claude?'Abra esta página no Chrome':'Confira as permissões do Chrome')+', ou use o microfone do teclado no campo abaixo.';desenhaEscriba()}
+function botaoGravar(){const b=$('#escGravar'),n=E.linhas.filter(x=>x.linha.trim()).length;if(!b)return;b.hidden=!n||E.on||E.parando;b.textContent=n===1?'Gravar 1 linha no Caderno':`Gravar ${n} linhas no Caderno`}
+function desenhaEscriba(){const m=$('#escMic');if(!m)return;m.classList.toggle('on',E.on);m.setAttribute('aria-pressed',E.on);m.disabled=E.parando;m.lastChild.textContent=E.parando?'Organizando...':E.on?'Parar':E.linhas.length?'Falar mais':'Falar';m.classList.toggle('secondary',!E.on&&!!E.linhas.length);m.classList.toggle('primary',E.on||!E.linhas.length);
+ $('#escOnda').classList.toggle('on',E.on);$('#escOnda').classList.remove('voz');$('#escForm').hidden=E.on&&!E.erro;
+ $('#escFala').textContent=E.on?[...E.frases,E.parcial].filter(Boolean).join('. '):E.linhas.length?'':'“Amanhã às 9 reunião de DDS e na sexta cobrar o relatório”';$('#escFala').classList.toggle('ex',!E.on);
+ $('#escAviso').textContent=E.erro||(E.on?(E.aberto?'Microfone aberto. Pode falar.':'Abrindo o microfone...'):E.linhas.length?'Confira antes de gravar. Toque no texto ou na data para corrigir.':'O áudio é tratado pelo serviço de voz do navegador. Não dite informação confidencial.');$('#escAviso').classList.toggle('ruim',!!E.erro);
+ const dias=[...new Set(E.linhas.map(x=>x.dia))].sort();
+ $('#escLinhas').innerHTML=dias.map(d=>`<h3>${esc(quando(d))}<small>${esc(fmt(d,{day:'numeric',month:'long'}))}</small></h3>`+E.linhas.map((x,i)=>x.dia===d?`<div class="el" data-i="${i}"><input value="${esc(x.linha)}" aria-label="Atividade"><input type="date" value="${d}" aria-label="Dia da atividade"><button type="button" data-rm="${i}" aria-label="Remover linha">×</button></div>`:'').join('')).join('');botaoGravar()}
+function gravaEscriba(){const l=E.linhas.filter(x=>x.linha.trim());if(!l.length)return;autosaveNotebook();const antes=JSON.stringify(db);
+ l.forEach(x=>{let p=db.notebookPages.filter(q=>q.date===x.dia).pop();if(!p){p={id:uid(),date:x.dia,title:'',demand:'',items:nbVazio(),notes:'',drawing:''};db.notebookPages.push(p)}p.items=p.items||[];const v=p.items.find(i=>!i.text.trim()&&!i.done);if(v)v.text=x.linha.trim();else p.items.push({text:x.linha.trim(),done:false})});
+ const volta=()=>{db=JSON.parse(antes);normalizeDb()},ver=d=>{nbSujo=false;const p=db.notebookPages.filter(x=>x.date===d).pop();if(p)openNotebookPage(p.id);else{notebookDraft=null;notebookMonth=new Date(+d.slice(0,4),+d.slice(5,7)-1,1);selectNotebookDate(d)}};
+ if(!persist()){volta();return}
+ const dia=l.map(x=>x.dia).sort()[0],n=new Set(l.map(x=>x.dia)).size;E.linhas=[];fechar();showPage('notas');ver(dia);$('#nbSalvo').textContent='Salvo';
+ toast((l.length===1?'1 linha gravada':l.length+' linhas gravadas')+(n>1?` em ${n} dias.`:` em ${fmt(dia,{day:'numeric',month:'long'})}.`),()=>{volta();persist();render();ver(dia)})}
 
 /* relatórios e configurações */
 function rRel(){const t=db.tasks,f=t.filter(x=>x.done).length,n=dt(hoje()).getMonth(),ms=MES.map((_,i)=>i).slice(0,n+1),g=estat(db.devTeam.employees,ms),areas=[...new Set(t.map(x=>x.area))];
@@ -1172,7 +1310,7 @@ $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.c
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();buscar()}});
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.ic)));
 normalizeDb();applyTheme();renderStickers();renderProfilePhoto();
-showPage(location.hash.slice(1)||'inicio');
+if(location.hash==='#falar'){showPage('notas');abreEscriba(true)}else showPage(location.hash.slice(1)||'inicio');
 addEventListener('pagehide',autosaveNotebook);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
