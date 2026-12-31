@@ -1,4 +1,4 @@
-const CACHE = 'cloude-planner-v8';
+const CACHE = 'cloude-planner-v9';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './figtree.woff2', './geist.woff2', './newsreader.woff2', './ikigai-model.svg', './ikigai-model.svg?v=2.9'];
 
 self.addEventListener('install', event => {
